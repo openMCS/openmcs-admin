@@ -26,5 +26,5 @@ Built into the programs (Go modules, versions pinned in go.mod and go.sum):
                                     BSD-3-Clause   https://go.googlesource.com
   rsc.io/qr                         BSD-3-Clause   https://github.com/rsc/qr
 
-The image is Ubuntu 24.04 with its packages (curl, Python), each under its own licence
+The image is Ubuntu 26.04 with its packages (curl, Python), each under its own licence
 (/usr/share/doc/*/copyright in the image).

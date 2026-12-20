@@ -19,7 +19,7 @@ This is the **standalone edition**: MCX Admin administers one MC system. The ser
 [openmcs-server](https://github.com/openMCS/openmcs-server) and the clients in
 [openmcs-client](https://github.com/openMCS/openmcs-client).
 
-**Containerised deployment** on Ubuntu 24.04 LTS, built in Docker ([building](docs/BUILD.md)).
+**Containerised deployment** on Ubuntu 26.04 LTS, built in Docker ([building](docs/BUILD.md)).
 
 **Try it**: [Tutorial 1: MCX over WLAN with the Android app](https://github.com/openMCS/openmcs-server/blob/main/tutorials/end-to-end/01-mcx-over-wlan-android/README.md)
 runs the whole system, MCX Admin included, on one computer from the Docker Hub images; its users, groups and phone

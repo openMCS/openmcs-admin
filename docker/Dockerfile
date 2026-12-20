@@ -4,7 +4,7 @@
 
 # The MCX Admin service for OpenMCS labs: built on the OpenMCS development image (openMCS/openmcs-server
 # docker/Dockerfile.dev), run on a slim Ubuntu image like the servers.
-FROM openmcx-dev:0.1 AS build
+FROM openmcx-dev:0.7 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -13,7 +13,7 @@ RUN go vet ./... && go test ./... && CGO_ENABLED=0 go build -trimpath -o /instal
 
 # Runtime: the two programs are static Go binaries; curl for the health check, Python for the lab tools that run
 # their helper in this image (openmcs-server tests/integration/admin_helper.py).
-FROM ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3
+FROM ubuntu:26.04@sha256:da6fc2be547864451aa253836dd926da33623312df4a9a243e35dc877c378a78
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl python3 \
     && rm -rf /var/lib/apt/lists/*
