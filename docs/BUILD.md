@@ -8,8 +8,8 @@ tools/test                                                        # vet, build b
 MCXADMIN_SITES=../openmcs-server/artifacts/regress-<run> tools/test    # plus the golden check on those site.json files
 ```
 
-The Docker image `openmcx-admin` builds on the same development image (`openmcx-dev:0.1`, from openmcs-server's
-`docker/Dockerfile.dev`), runs `go vet` and `go test`, and ships the two static programs on Ubuntu 24.04:
+The Docker image `openmcx-admin` builds on the same development image (`openmcx-dev:0.7`, from openmcs-server's
+`docker/Dockerfile.dev`), runs `go vet` and `go test`, and ships the two static programs on Ubuntu 26.04:
 
 ```bash
 docker build -t openmcx-admin:<tag> -f docker/Dockerfile .

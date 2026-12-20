@@ -20,7 +20,7 @@ printf 'root:test-only@tcp(%s:3306)/mcxadmin?parseTime=true' "$net-mysql" > "$wo
 printf '{"listen":":8443","domain":"mcx.test","mysql_dsn_file":"/work/dsn","idms":{"url":"https://idms","client_id":"c","secret_file":"/work/none"}}' > "$work/config.json"
 chmod -R a+rX "$work"
 docker run --rm --user "$(id -u):$(id -g)" --network "$net" -e HOME=/tmp -e GOCACHE=/gopath/cache -e GOPATH=/gopath -e GOTOOLCHAIN=local \
-  -e GOFLAGS=-modcacherw -v mcxadmin-gopath:/gopath -v "$PWD:/src" -v "$work:/work" -w /src openmcx-dev:0.1 \
+  -e GOFLAGS=-modcacherw -v mcxadmin-gopath:/gopath -v "$PWD:/src" -v "$work:/work" -w /src openmcx-dev:0.7 \
   bash -lc 'go run ./cmd/mcxadmin-server --config /work/config.json --import internal/config/testdata/site.json'
 snapshot() {
   docker exec "$net-mysql" sh -c 'for t in schema_migrations revisions outbox audit activations gms_versions write_lock; do
