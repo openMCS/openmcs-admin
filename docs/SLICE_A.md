@@ -41,7 +41,7 @@ Slice A has no database, no service and no UI. It is a Go library with a command
   have MCPTT members of those domains, a user's `groups` may name groups of theirs, and `migrate_to` in a profile or
   template lists the ones the user may migrate to. A partner's user who may migrate here has an account with
   `primary_mcptt_id`, the MCPTT ID there; IdMS finds it by that ID, and it needs no password. The partners' addresses
-  and keys stay in the servers' configuration (`partner_systems`, openmcs-server `docs/DEVELOPER_GUIDE.md`).
+  and keys, and what mutual aid they get (`mutual_aid`), stay in the servers' configuration (`partner_systems`, openmcs-server `docs/DEVELOPER_GUIDE.md`).
 - **No secrets.** A document that holds a password, secret, key or certificate is rejected.
 
 ## Validation
