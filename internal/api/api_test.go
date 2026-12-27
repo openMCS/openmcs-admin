@@ -285,6 +285,19 @@ func TestAccountsAndLinks(test *testing.T) {
 	if code, account := get("mcptt_id=sip:bob.mcptt@mcx.test", "mcx-server", "server-secret"); code != 200 || account["login"] != "bob" {
 		test.Fatalf("by MCPTT ID: %d %v", code, account)
 	}
+	if got := call(test, srv, "PUT", "/v1/partners", "admin-token", "1", "application/json", []byte(`["b.test"]`)); got.status != 200 {
+		test.Fatalf("partner systems: %d %v", got.status, got.body)
+	}
+	guest := strings.Replace(string(userJSON("guest", "sip:guest.mcptt@mcx.test")), "{", `{"primary_mcptt_id": "sip:gus@b.test", `, 1)
+	if got := call(test, srv, "PUT", "/v1/users/guest", "admin-token", "2", "application/json", []byte(guest)); got.status != 200 {
+		test.Fatalf("a partner's user: %d %v", got.status, got.body)
+	}
+	if got := call(test, srv, "PUT", "/v1/partners", "admin-token", "3", "application/json", []byte(`[]`)); got.status != 422 {
+		test.Fatalf("a partner system in use removed: %d", got.status)
+	}
+	if code, account := get("primary_mcptt_id=sip:gus@b.test", "mcx-server", "server-secret"); code != 200 || account["login"] != "guest" || account["primary_mcptt_id"] != "sip:gus@b.test" {
+		test.Fatalf("by the ID in the partner system: %d %v", code, account)
+	}
 	if code, _ := get("login=nobody", "mcx-server", "server-secret"); code != 404 {
 		test.Fatalf("unknown: %d", code)
 	}

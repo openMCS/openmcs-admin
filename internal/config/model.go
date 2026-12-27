@@ -30,6 +30,9 @@ type Document struct {
 // System names the MCX system the document belongs to.
 type System struct {
 	Domain string `json:"domain"`
+	// Partners are the domains of the partner MC systems (TS 23.280 clause 10.14), whose users may be members of this
+	// system's groups. The servers' own configuration has their addresses and keys.
+	Partners []string `json:"partners,omitempty"`
 }
 
 // User is an MC user: its account, identities (the MC ID and MC service IDs of TS 23.280 clause 8.1.1 and
@@ -46,7 +49,10 @@ type User struct {
 	ClientIDs   []string `json:"client_ids"`
 	MCDataID    string   `json:"mcdata_id,omitempty"`
 	MCVideoID   string   `json:"mcvideo_id,omitempty"`
-	Groups      []string `json:"groups"`
+	// PrimaryMCPTTID is, for a user of a partner system who may migrate here, the MCPTT ID there (TS 23.280 clause
+	// 10.6.3); such a user signs in with the partner's IdMS.
+	PrimaryMCPTTID string   `json:"primary_mcptt_id,omitempty"`
+	Groups         []string `json:"groups"`
 	// Profile holds the rights sections the servers read (private_call, adhoc_call,
 	// mcdata, mcvideo, location, ...), over the template's.
 	Profile map[string]any `json:"profile,omitempty"`

@@ -12,7 +12,14 @@
       "type": "object",
       "required": ["domain"],
       "additionalProperties": false,
-      "properties": {"domain": {"type": "string", "minLength": 1}}
+      "properties": {
+        "domain": {"type": "string", "minLength": 1},
+        "partners": {
+          "description": "The domains of the partner MC systems (TS 23.280 clause 10.14).",
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
     },
     "templates": {
       "description": "Named partial MC user profiles; a user's profile is merged over its template's.",
@@ -44,6 +51,7 @@
         "client_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "mcdata_id": {"$ref": "#/$defs/sipURI"},
         "mcvideo_id": {"$ref": "#/$defs/sipURI"},
+        "primary_mcptt_id": {"$ref": "#/$defs/sipURI"},
         "groups": {"type": "array", "items": {"type": "string"}},
         "profile": {"$ref": "#/$defs/profile"}
       }

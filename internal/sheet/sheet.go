@@ -35,6 +35,7 @@ var (
 		{"sip_uri", false, "Only to override the generated SIP URI"},
 		{"mcdata_id", false, "Only to override the generated MCData ID"},
 		{"mcvideo_id", false, "Only to override the generated MCVideo ID"},
+		{"primary_mcptt_id", false, "For a partner system's user who may migrate here: the MCPTT ID there"},
 	}
 	GroupColumns = []Column{
 		{"id", true, "Group name or sip: URI; a name becomes sip:<name>@<domain>"},
@@ -255,6 +256,9 @@ func (upload *application) user(row Row) {
 	}
 	if value := cells["email"]; value != "" {
 		user.Email = value
+	}
+	if value := cells["primary_mcptt_id"]; value != "" {
+		user.PrimaryMCPTTID = value
 	}
 	upload.identities(row, user, services)
 	user.Groups = user.Groups[:0]

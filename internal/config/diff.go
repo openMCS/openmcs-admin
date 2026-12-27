@@ -49,6 +49,8 @@ func show(value any) string {
 // affects; each right is one path (profile.private_call.allow).
 func Diff(before, after *Document) []Change {
 	var out []Change
+	out = append(out, fieldChanges("system-changed", after.System.Domain, map[string]any{"partners": stringsAny(before.System.Partners)},
+		map[string]any{"partners": stringsAny(after.System.Partners)})...)
 	bu, au := map[string]User{}, map[string]User{}
 	for _, user := range before.Users {
 		bu[user.Login] = user
@@ -108,7 +110,7 @@ func userView(doc *Document, user User) map[string]any {
 	view := clone(map[string]any{
 		"display_name": user.DisplayName, "email": user.Email, "status": user.Status, "template": user.Template,
 		"mc_id": user.MCID, "mcptt_id": user.MCPTTID, "sip_uri": user.SIPURI, "client_ids": user.ClientIDs,
-		"mcdata_id": user.MCDataID, "mcvideo_id": user.MCVideoID, "groups": user.Groups,
+		"mcdata_id": user.MCDataID, "mcvideo_id": user.MCVideoID, "primary_mcptt_id": user.PrimaryMCPTTID, "groups": user.Groups,
 		"profile": doc.EffectiveProfile(user),
 	})
 	return view

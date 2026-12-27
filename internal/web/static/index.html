@@ -88,7 +88,7 @@
     <section class="view" id="v-users" hidden>
       <header class="top">
         <div><h1>Users</h1><p class="sub">MC users of <span data-domain></span>. MCX Admin stores no passwords, keys or certificates.</p></div>
-        <button class="primary" id="new-user">New user</button>
+        <div class="acts"><button id="partners">Partner systems</button><button class="primary" id="new-user">New user</button></div>
       </header>
       <div class="panel">
         <div class="toolbar">
@@ -255,10 +255,24 @@
         <label><input type="checkbox" checked disabled> MCPTT</label>
         <label><input type="checkbox" id="nu-mcdata"> MCData</label>
         <label><input type="checkbox" id="nu-mcvideo"> MCVideo</label></div></fieldset>
+      <label data-partners>MCPTT ID in the partner system<input id="nu-primary" placeholder="only for a partner's user who may migrate here" autocomplete="off"></label>
       <p class="note mono" id="nu-ids"></p>
     </div>
     <p id="nu-error" class="msg bad-msg" hidden></p>
     <div class="acts end"><button value="cancel" formnovalidate>Cancel</button><button class="primary" id="nu-save" value="save">Create user</button></div>
+  </form>
+</dialog>
+
+<!-- Partner systems -->
+<dialog id="dlg-partners">
+  <form method="dialog" id="form-partners">
+    <h2>Partner systems</h2>
+    <div class="form">
+      <label>Domains, one per line<textarea id="pa-domains" rows="4" spellcheck="false"></textarea></label>
+      <p class="note">Their users may be members of this system's groups, and a template may let users migrate there. The servers need each partner in their own configuration too: its addresses and keys are not kept here.</p>
+    </div>
+    <p id="pa-error" class="msg bad-msg" hidden></p>
+    <div class="acts end"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="save">Save</button></div>
   </form>
 </dialog>
 
@@ -272,7 +286,8 @@
       <fieldset><legend>Members</legend>
         <input type="search" id="gr-filter" placeholder="Filter users" aria-label="Filter users">
         <div id="gr-members" class="checks members"></div>
-        <p class="note" id="gr-count"></p></fieldset>
+        <p class="note" id="gr-count"></p>
+        <label data-partners>Members of partner systems (MCPTT IDs, one per line)<textarea id="gr-foreign" rows="3" spellcheck="false"></textarea></label></fieldset>
       <fieldset><legend>Services and protection</legend><div class="checks">
         <label><input type="checkbox" checked disabled> MCPTT</label>
         <label><input type="checkbox" id="gr-mcdata"> MCData</label>
@@ -313,6 +328,9 @@
           <label><input type="checkbox" data-right="private_emergency"> Emergency private call (to any user)</label>
         </div>
         <p class="note">The group must allow them too (Groups → the group's rights). With MCVideo in the rights, the same apply to MCVideo.</p></fieldset>
+      <fieldset data-partners><legend>Migration (TS 24.379 clause 7A)</legend>
+        <div class="checks" id="tp-migrate"></div>
+        <p class="note">The partner systems the users may migrate to.</p></fieldset>
       <label>Rights (JSON: profile sections such as private_call, group_call, adhoc_call, mcdata, mcvideo)<textarea id="tp-profile" rows="12" spellcheck="false"></textarea></label>
     </div>
     <p id="tp-error" class="msg bad-msg" hidden></p>

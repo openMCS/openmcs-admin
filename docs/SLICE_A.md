@@ -37,13 +37,18 @@ Slice A has no database, no service and no UI. It is a Go library with a command
   right is reinterpreted. A user's effective profile is its template with its own `profile` merged over it: objects
   merge key by key, other values replace.
 - **Groups** are the group records of today, unchanged.
+- **Partner systems** (interconnection, TS 23.280 clause 10.14): `system.partners` lists their domains. A group may then
+  have MCPTT members of those domains, a user's `groups` may name groups of theirs, and `migrate_to` in a profile or
+  template lists the ones the user may migrate to. A partner's user who may migrate here has an account with
+  `primary_mcptt_id`, the MCPTT ID there; IdMS finds it by that ID, and it needs no password. The partners' addresses
+  and keys stay in the servers' configuration (`partner_systems`, openmcs-server `docs/DEVELOPER_GUIDE.md`).
 - **No secrets.** A document that holds a password, secret, key or certificate is rejected.
 
 ## Validation
 
 Every identity is unique across all users (login, MC ID, MCPTT ID, SIP URI, MCData ID, MCVideo ID, client IDs), and
 every ID is a `sip:` URI except client IDs. A user's template exists; its groups exist; a group's members are known
-MCPTT IDs (MCVideo members known MCVideo IDs). Errors name the record and field, so an upload can report them per row.
+MCPTT IDs or IDs of a partner system (MCVideo members known MCVideo IDs). Errors name the record and field, so an upload can report them per row.
 
 ## Commands (`mcxadmin`)
 
@@ -70,7 +75,7 @@ format. `mcxadmin template` gives the file to fill in: an XLSX workbook with a `
 
 | Sheet | Columns (* required) |
 |---|---|
-| users | `login`*, `display_name`, `email`, `template`*, `groups`, `services`, `status`, and optionally `mc_id`, `mcptt_id`, `sip_uri`, `mcdata_id`, `mcvideo_id` |
+| users | `login`*, `display_name`, `email`, `template`*, `groups`, `services`, `status`, and optionally `mc_id`, `mcptt_id`, `sip_uri`, `mcdata_id`, `mcvideo_id`, `primary_mcptt_id` |
 | groups | `id`*, `services`, `members` (logins) |
 
 - **Rights come only from the template** a row names; a spreadsheet never carries individual rights, which keeps

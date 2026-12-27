@@ -253,3 +253,45 @@ func TestTemplates(test *testing.T) {
 		test.Fatalf("template change %v", changes)
 	}
 }
+
+// ------------------------------------------------------------------------------
+// TestPartners: partner systems taken from site.json, their users as group members, and migration in both directions;
+// what names a system that is no partner is refused.
+func TestPartners(test *testing.T) {
+	doc, _, err := ImportSite([]byte(`{"domain": "a.test", "partner_systems": [{"domain": "B.test", "secret": "x"}],
+		"users": [{"username": "ann", "mc_id": "sip:ann.mc@a.test", "mcptt_id": "sip:ann@a.test", "sip_uri": "sip:ann.sip@a.test",
+			"groups": ["sip:ops@a.test", "sip:theirs@b.test"], "migrate_to": ["b.test"]},
+			{"username": "guest", "mc_id": "sip:guest.mc@a.test", "mcptt_id": "sip:guest@a.test", "sip_uri": "sip:guest.sip@a.test",
+			"groups": [], "primary_mcptt_id": "sip:gus@b.test"}],
+		"groups": [{"id": "sip:ops@a.test", "members": ["sip:ann@a.test", "sip:bea@b.test"]}]}`))
+	if err != nil {
+		test.Fatal(err)
+	}
+	if problems := doc.Validate(); len(problems) > 0 {
+		test.Fatalf("refused: %v", problems)
+	}
+	if user := doc.SiteUser(doc.Users[1]); user["primary_mcptt_id"] != "sip:gus@b.test" || doc.Users[1].Profile["primary_mcptt_id"] != nil {
+		test.Fatalf("guest: %v", user)
+	}
+	alone := doc.Clone()
+	alone.System.Partners = nil
+	fields := map[string]bool{}
+	for _, problem := range alone.Validate() {
+		fields[problem.Field] = true
+	}
+	for _, field := range []string{"groups", "migrate_to", "primary_mcptt_id", "members"} {
+		if !fields[field] {
+			test.Errorf("without the partner, %s is accepted", field)
+		}
+	}
+	if changes := Diff(doc, alone); len(changes) == 0 || changes[0].Kind != "system-changed" {
+		test.Errorf("diff: %v", changes)
+	}
+	for _, partners := range [][]string{{"a.test"}, {"b.test", "b.test"}, {"b.test", "not a domain"}} {
+		wrong := doc.Clone()
+		wrong.System.Partners = partners
+		if len(wrong.Validate()) == 0 {
+			test.Errorf("partners %v accepted", partners)
+		}
+	}
+}

@@ -271,6 +271,7 @@ async function userDetail(login) {
   $("dt-title").textContent = u.display_name ? `${u.login} (${u.display_name})` : u.login;
   const rows = [["Status", u.status], ["Template", u.template || "none"], ["MC ID", u.mc_id], ["MCPTT ID", u.mcptt_id],
     ["SIP URI", u.sip_uri], ["MCData ID", u.mcdata_id || "none"], ["MCVideo ID", u.mcvideo_id || "none"],
+    ...(u.primary_mcptt_id ? [["MCPTT ID in the partner system", u.primary_mcptt_id]] : []),
     ["Client IDs", (u.client_ids || []).join(", ")], ["Groups", (u.groups || []).join(", ") || "none"], ["Email", u.email || ""]];
   $("dt-ids").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", { class: k.includes("ID") || k === "SIP URI" ? "mono" : "" }, v)]));
   $("dt-profile").textContent = JSON.stringify(r.body.effective_profile || {}, null, 2);
@@ -306,6 +307,40 @@ function renderAudit() {
 }
 $("audit-q").addEventListener("input", renderAudit);
 
+// ---- Partner systems ----
+
+const partners = () => (state.config && state.config.system.partners) || [];
+const lines = (id) => $(id).value.split(/\s+/).filter(Boolean);
+// Fields for partner systems show only when there are any.
+function showPartnerFields() {
+  for (const node of document.querySelectorAll("[data-partners]")) node.hidden = !partners().length;
+}
+
+$("partners").addEventListener("click", async () => {
+  await loadConfig();
+  $("pa-domains").value = partners().join("\n");
+  $("pa-error").hidden = true;
+  $("dlg-partners").showModal();
+});
+
+$("form-partners").addEventListener("submit", async (e) => {
+  if (e.submitter && e.submitter.value !== "save") return;
+  e.preventDefault();
+  const domains = lines("pa-domains").map((d) => d.toLowerCase());
+  const r = await api("PUT", "/v1/partners", { body: JSON.stringify(domains), type: "application/json", ifMatch: state.revision });
+  if (r.status !== 200) {
+    const detail = Array.isArray(r.body && r.body.detail) ? ": " + r.body.detail.map((p) => `${p.record} ${p.field} ${p.reason}`).join("; ") : "";
+    $("pa-error").hidden = false;
+    $("pa-error").textContent = (r.status === 412 ? "Someone else changed the configuration; try again." : reason(r)) + detail;
+    await loadConfig();
+    return;
+  }
+  $("dlg-partners").close();
+  toast(`Partner systems saved · revision ${r.body.revision}`);
+  await loadConfig();
+  loadUsers();
+});
+
 // ---- New user ----
 
 function randomUUID() {
@@ -337,6 +372,7 @@ $("new-user").addEventListener("click", async () => {
   $("nu-groups").replaceChildren(...(state.config.groups || []).map((g) =>
     el("label", {}, el("input", { type: "checkbox", value: g.id }), g.display_name || g.id)));
   showIDs();
+  showPartnerFields();
   $("dlg-user").showModal();
 });
 
@@ -351,6 +387,7 @@ $("form-user").addEventListener("submit", async (e) => {
     groups: [...$("nu-groups").querySelectorAll("input:checked")].map((c) => c.value) };
   if ($("nu-name").value.trim()) user.display_name = $("nu-name").value.trim();
   if ($("nu-email").value.trim()) user.email = $("nu-email").value.trim();
+  if ($("nu-primary").value.trim()) user.primary_mcptt_id = $("nu-primary").value.trim();
   if ($("nu-template").value) user.template = $("nu-template").value;
   const r = await api("PUT", `/v1/users/${encodeURIComponent(login)}`, { body: JSON.stringify(user), type: "application/json", ifMatch: state.revision });
   if (r.status !== 200) {
@@ -417,9 +454,10 @@ function openGroup(g) {
     el("label", { "data-text": `${u.login} ${u.display_name || ""}`.toLowerCase() },
       el("input", { type: "checkbox", value: u.mcptt_id, checked: chosen.has(u.mcptt_id) }), u.login,
       u.display_name ? el("span", { class: "muted" }, ` ${u.display_name}`) : "")));
-  // Members of other systems are kept as they are.
+  // Members of other systems, and retired users', in a list of their own.
   const foreign = [...chosen].filter((m) => !localUsers().some((u) => u.mcptt_id === m));
-  $("gr-members").dataset.foreign = JSON.stringify(foreign);
+  $("gr-foreign").value = foreign.join("\n");
+  showPartnerFields();
   groupCount();
   $("dlg-group").showModal();
 }
@@ -446,7 +484,7 @@ $("form-group").addEventListener("submit", async (e) => {
   }
   const chosen = [...$("gr-members").querySelectorAll("input:checked")].map((c) => c.value);
   const g = editing || { id };
-  g.members = [...chosen, ...JSON.parse($("gr-members").dataset.foreign || "[]")];
+  g.members = [...chosen, ...lines("gr-foreign")];
   g.protect_media = $("gr-media").checked;
   g.protect_floor = $("gr-floor").checked;
   // TS 24.481 rules for every member: <allow-MCPTT-emergency-call>, <allow-imminent-peril-call>,
@@ -511,7 +549,8 @@ async function loadTemplates() {
     [el("tr", {}, el("td", { colspan: "4", class: "muted" }, "No templates yet. Users then have only their own rights."))]));
 }
 
-function openTemplate(t) {
+async function openTemplate(t) {
+  await loadConfig();
   $("form-template").reset();
   $("tp-error").hidden = true;
   $("tp-title").textContent = t ? `Edit template ${t.name}` : "New template";
@@ -524,6 +563,9 @@ function openTemplate(t) {
     const right = box.dataset.right;
     box.checked = right === "private_emergency" ? !!(priv.emergency && priv.emergency_any) : !!call[right];
   }
+  $("tp-migrate").replaceChildren(...partners().map((d) =>
+    el("label", {}, el("input", { type: "checkbox", value: d, checked: (profile.migrate_to || []).includes(d) }), d)));
+  showPartnerFields();
   $("dlg-template").showModal();
 }
 $("new-template").addEventListener("click", () => openTemplate(null));
@@ -554,6 +596,8 @@ $("form-template").addEventListener("submit", async (e) => {
     if (!Object.keys(target.group_call).length) delete target.group_call;
   };
   apply(profile);
+  const systems = [...$("tp-migrate").querySelectorAll("input:checked")].map((c) => c.value);
+  if (systems.length) profile.migrate_to = systems; else delete profile.migrate_to;
   if (profile.mcvideo && typeof profile.mcvideo === "object") apply(profile.mcvideo);
   const name = $("tp-name").value.trim();
   const r = await api("PUT", `/v1/templates/${encodeURIComponent(name)}`, { body: JSON.stringify(profile), type: "application/json", ifMatch: state.revision });

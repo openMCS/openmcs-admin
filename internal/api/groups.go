@@ -195,3 +195,20 @@ func (server *Server) deleteTemplate(writer http.ResponseWriter, request *http.R
 	delete(doc.Templates, name)
 	server.commit(writer, request, rev, doc, actor, "template "+name+" deleted", "api")
 }
+
+// ------------------------------------------------------------------------------
+// putPartners sets the domains of the partner MC systems (a JSON list) on the If-Match revision. One that users,
+// templates or groups still name cannot be left out: the document would not validate.
+func (server *Server) putPartners(writer http.ResponseWriter, request *http.Request, actor string) {
+	rev, doc, ok := server.base(writer, request)
+	if !ok {
+		return
+	}
+	var partners []string
+	if err := json.NewDecoder(io.LimitReader(request.Body, 64<<10)).Decode(&partners); err != nil {
+		fail(writer, http.StatusBadRequest, "the partner systems are a JSON list of domains", nil)
+		return
+	}
+	doc.System.Partners = partners
+	server.commit(writer, request, rev, doc, actor, "partner systems saved", "api")
+}

@@ -10,6 +10,7 @@ package config
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -27,6 +28,9 @@ func (problem Problem) String() string {
 	return problem.Record + ": " + problem.Field + ": " + problem.Reason
 }
 
+// domainName matches a domain of the form MC service IDs have, in lower case.
+var domainName = regexp.MustCompile(`^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$`)
+
 // secretKey matches the names of fields that would carry a secret. A document never
 // holds one (MCX Admin handles no secrets; the plan's Scope).
 var secretKey = regexp.MustCompile(`(?i)(password|passwd|secret|private_?key|certificate|^key$|_key$|^token$|_token$)`)
@@ -41,7 +45,14 @@ func (doc *Document) Validate() []Problem {
 	if doc.System.Domain == "" {
 		check.add("document", "system.domain", "missing")
 	}
+	for _, partner := range doc.System.Partners {
+		if !domainName.MatchString(partner) || partner == doc.System.Domain {
+			check.add("document", "system.partners", fmt.Sprintf("%q is not the domain of another system", partner))
+		}
+		check.claim("document", "system.partners", "partner:"+partner)
+	}
 	for _, name := range sortedKeys(doc.Templates) {
+		check.migrateTo("template "+name, doc.Templates[name])
 		for _, path := range secretPaths(doc.Templates[name], "") {
 			check.add("template "+name, path, "a secret is not allowed")
 		}
@@ -57,7 +68,7 @@ func (doc *Document) Validate() []Problem {
 	}
 	for _, user := range doc.Users {
 		for _, group := range user.Groups {
-			if !check.groups[group] {
+			if !check.groups[group] && !doc.partnerID(group) {
 				check.add("user "+user.Login, "groups", fmt.Sprintf("unknown group %s", group))
 			}
 		}
@@ -130,6 +141,11 @@ func (check *validation) user(user User) {
 	for _, clientID := range user.ClientIDs {
 		check.claim(record, "client_ids", "client:"+clientID)
 	}
+	if user.PrimaryMCPTTID != "" && !check.doc.partnerID(user.PrimaryMCPTTID) {
+		check.add(record, "primary_mcptt_id", fmt.Sprintf("%q is not an ID of a partner system", user.PrimaryMCPTTID))
+	}
+	check.claim(record, "primary_mcptt_id", user.PrimaryMCPTTID)
+	check.migrateTo(record, user.Profile)
 	check.known["mcptt"][user.MCPTTID] = true
 	for service, id := range map[string]string{"mcvideo": user.MCVideoID, "mcdata": user.MCDataID} {
 		if id != "" {
@@ -159,12 +175,40 @@ func (check *validation) group(group map[string]any) {
 }
 
 // ------------------------------------------------------------------------------
-// members checks that a group's MCPTT, MCVideo and MCData members are users' IDs of that service.
+// migrateTo checks that the systems a profile's "migrate_to" names, those the user may migrate to (TS 24.484 clause
+// 8.3.2.1 item 10 g xii), are partner systems.
+func (check *validation) migrateTo(record string, profile map[string]any) {
+	value, set := profile["migrate_to"]
+	if !set {
+		return
+	}
+	list, ok := value.([]any)
+	if !ok || len(stringList(value)) != len(list) {
+		check.add(record, "migrate_to", "not a list of domains")
+		return
+	}
+	for _, domain := range stringList(value) {
+		if !slices.Contains(check.doc.System.Partners, domain) {
+			check.add(record, "migrate_to", fmt.Sprintf("%q is not a partner system", domain))
+		}
+	}
+}
+
+// ------------------------------------------------------------------------------
+// partnerID says whether an identity is a sip: URI of a partner system's domain.
+func (doc *Document) partnerID(id string) bool {
+	at := strings.LastIndex(id, "@")
+	return strings.HasPrefix(id, "sip:") && at > len("sip:") && slices.Contains(doc.System.Partners, id[at+1:])
+}
+
+// ------------------------------------------------------------------------------
+// members checks that a group's MCPTT, MCVideo and MCData members are users' IDs of that service; an MCPTT member may
+// be a partner system's.
 func (check *validation) members(group map[string]any) {
 	id, _ := group["id"].(string)
 	record := "group " + id
 	for _, member := range stringList(group["members"]) {
-		if !check.known["mcptt"][member] {
+		if !check.known["mcptt"][member] && !check.doc.partnerID(member) {
 			check.add(record, "members", fmt.Sprintf("unknown MCPTT ID %s", member))
 		}
 	}

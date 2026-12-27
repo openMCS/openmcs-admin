@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 )
 
 // The fields of a site.json user that are not part of the profile.
@@ -20,7 +21,7 @@ var (
 	siteSecretFields = []string{"password", "sip_password"}
 	// Identities, mapped to User fields.
 	siteIdentityFields = map[string]bool{"username": true, "mc_id": true, "mcptt_id": true, "sip_uri": true,
-		"client_id": true, "groups": true, "mcdata_id": true, "mcvideo_id": true}
+		"client_id": true, "groups": true, "mcdata_id": true, "mcvideo_id": true, "primary_mcptt_id": true}
 )
 
 // ImportReport says what the importer removed and kept aside.
@@ -45,6 +46,13 @@ func ImportSite(raw []byte) (*Document, ImportReport, error) {
 	var report ImportReport
 	domain, _ := site["domain"].(string)
 	doc := &Document{SchemaVersion: SchemaVersion, System: System{Domain: domain}, Users: []User{}, Groups: []map[string]any{}}
+	partners, _ := site["partner_systems"].([]any)
+	for _, item := range partners {
+		partner, _ := item.(map[string]any)
+		if name, _ := partner["domain"].(string); name != "" {
+			doc.System.Partners = append(doc.System.Partners, strings.ToLower(name))
+		}
+	}
 	users, _ := site["users"].([]any)
 	for _, item := range users {
 		src, ok := item.(map[string]any)
@@ -113,7 +121,8 @@ func importUser(src map[string]any, doc *Document, report *ImportReport) User {
 	}
 	str := func(key string) string { text, _ := src[key].(string); return text }
 	user := User{Login: login, Status: "active", MCID: str("mc_id"), MCPTTID: str("mcptt_id"), SIPURI: str("sip_uri"),
-		MCDataID: str("mcdata_id"), MCVideoID: str("mcvideo_id"), ClientIDs: []string{}, Groups: stringList(src["groups"])}
+		MCDataID: str("mcdata_id"), MCVideoID: str("mcvideo_id"),
+		PrimaryMCPTTID: str("primary_mcptt_id"), ClientIDs: []string{}, Groups: stringList(src["groups"])}
 	if clientID := str("client_id"); clientID != "" {
 		user.ClientIDs = []string{clientID}
 	}
@@ -193,6 +202,9 @@ func (doc *Document) SiteUser(user User) map[string]any {
 	}
 	if user.MCVideoID != "" {
 		out["mcvideo_id"] = user.MCVideoID
+	}
+	if user.PrimaryMCPTTID != "" {
+		out["primary_mcptt_id"] = user.PrimaryMCPTTID
 	}
 	return clone(out)
 }

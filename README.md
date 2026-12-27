@@ -31,6 +31,7 @@ activations are made in MCX Admin ([all tutorials](https://github.com/openMCS/op
 - Bulk upload from a CSV or XLSX spreadsheet, with a change preview and per-row errors; nothing is applied while a
   row is wrong
 - Every change a revision, with audit trail, export and rollback; administrators sign in with an IdMS access token
+- Partner systems: groups with their members, users who may migrate there, and accounts for theirs who migrate here
 - Client activation: one-time links and QR codes for the Android app and the dispatcher
 - Carries each revision to the servers: the user database (Diameter), the Credential Service and the group management
   server (GMS)

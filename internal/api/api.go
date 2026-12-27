@@ -100,6 +100,7 @@ func (server *Server) Handler() http.Handler {
 	admin("GET /v1/templates", server.listTemplates)
 	admin("PUT /v1/templates/{name}", server.putTemplate)
 	admin("DELETE /v1/templates/{name}", server.deleteTemplate)
+	admin("PUT /v1/partners", server.putPartners)
 	admin("GET /v1/status", server.status)
 	admin("GET /v1/presence", server.presence)
 	if server.Console != nil {
@@ -566,7 +567,7 @@ func (server *Server) projections(writer http.ResponseWriter, request *http.Requ
 
 // ------------------------------------------------------------------------------
 // account answers IdMS (slice B2): the status and identities of an account, by
-// login or MCPTT ID. Only IdMS, with the server client credentials, may ask.
+// login, MCPTT ID or, for a partner system's user, the MCPTT ID there. Only IdMS, with the server client credentials, may ask.
 func (server *Server) account(writer http.ResponseWriter, request *http.Request) {
 	user, pw, ok := request.BasicAuth()
 	if !ok || server.ServerClientID == "" || !secureEqual(user, server.ServerClientID) || !secureEqual(pw, server.ServerSecret) {
@@ -578,16 +579,18 @@ func (server *Server) account(writer http.ResponseWriter, request *http.Request)
 		fail(writer, http.StatusServiceUnavailable, "store unavailable", nil)
 		return
 	}
-	login, mcptt := request.URL.Query().Get("login"), request.URL.Query().Get("mcptt_id")
+	query := request.URL.Query()
+	login, mcptt, primary := query.Get("login"), query.Get("mcptt_id"), query.Get("primary_mcptt_id")
 	if login != "" {
 		// IdMS asks by login when the user signs in: the dashboard's last sign-in.
 		server.signIns.note(login)
 	}
 	for _, user := range doc.Users {
-		if (login != "" && user.Login == login) || (mcptt != "" && user.MCPTTID == mcptt) {
+		if (login != "" && user.Login == login) || (mcptt != "" && user.MCPTTID == mcptt) ||
+			(primary != "" && user.PrimaryMCPTTID == primary) {
 			writeJSON(writer, http.StatusOK, map[string]any{"login": user.Login, "status": user.Status, "mc_id": user.MCID,
 				"mcptt_id": user.MCPTTID, "sip_uri": user.SIPURI, "client_ids": user.ClientIDs, "mcdata_id": user.MCDataID,
-				"mcvideo_id": user.MCVideoID})
+				"mcvideo_id": user.MCVideoID, "primary_mcptt_id": user.PrimaryMCPTTID})
 			return
 		}
 	}
