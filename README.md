@@ -15,8 +15,7 @@ templates and groups, created one by one in a web console or in bulk from a CSV 
 activation of the clients. It handles no secrets (no passwords, certificates or keys) and never changes how the
 OpenMCS servers behave: they keep their 3GPP interfaces and read their data from here.
 
-This is the **standalone edition**: MCX Admin administers one MC system, and knows its partner systems by their
-domains only. The servers are in
+MCX Admin administers one **MC system**, and knows its partner systems by their domains only. The servers are in
 [openmcs-server](https://github.com/openMCS/openmcs-server) and the clients in
 [openmcs-client](https://github.com/openMCS/openmcs-client).
 
