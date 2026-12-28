@@ -53,8 +53,10 @@ type User struct {
 	// 10.6.3); such a user signs in with the partner's IdMS.
 	PrimaryMCPTTID string `json:"primary_mcptt_id,omitempty"`
 	// PrimaryMCVideoID is the MCVideo ID of the same user there; without it the user migrates without MCVideo.
-	PrimaryMCVideoID string   `json:"primary_mcvideo_id,omitempty"`
-	Groups           []string `json:"groups"`
+	PrimaryMCVideoID string `json:"primary_mcvideo_id,omitempty"`
+	// PrimaryMCDataID is the MCData ID of the same user there; without it the user migrates without MCData.
+	PrimaryMCDataID string   `json:"primary_mcdata_id,omitempty"`
+	Groups          []string `json:"groups"`
 	// Profile holds the rights sections the servers read (private_call, adhoc_call,
 	// mcdata, mcvideo, location, ...), over the template's.
 	Profile map[string]any `json:"profile,omitempty"`

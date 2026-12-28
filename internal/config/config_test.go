@@ -263,16 +263,19 @@ func TestPartners(test *testing.T) {
 			"groups": ["sip:ops@a.test", "sip:theirs@b.test"], "migrate_to": ["b.test"]},
 			{"username": "guest", "mc_id": "sip:guest.mc@a.test", "mcptt_id": "sip:guest@a.test", "sip_uri": "sip:guest.sip@a.test",
 			"groups": [], "primary_mcptt_id": "sip:gus@b.test",
-			"mcvideo_id": "sip:guest.video@a.test", "primary_mcvideo_id": "sip:gus.video@b.test"}],
+			"mcvideo_id": "sip:guest.video@a.test", "primary_mcvideo_id": "sip:gus.video@b.test",
+			"mcdata_id": "sip:guest.data@a.test", "primary_mcdata_id": "sip:gus.data@b.test"}],
 		"groups": [{"id": "sip:ops@a.test", "members": ["sip:ann@a.test", "sip:bea@b.test"],
-			"mcvideo": {"members": ["sip:guest.video@a.test", "sip:bea.video@b.test"]}}]}`))
+			"mcvideo": {"members": ["sip:guest.video@a.test", "sip:bea.video@b.test"]},
+			"mcdata": {"members": ["sip:guest.data@a.test", "sip:bea.data@b.test"]}}]}`))
 	if err != nil {
 		test.Fatal(err)
 	}
 	if problems := doc.Validate(); len(problems) > 0 {
 		test.Fatalf("refused: %v", problems)
 	}
-	if user := doc.SiteUser(doc.Users[1]); user["primary_mcptt_id"] != "sip:gus@b.test" || user["primary_mcvideo_id"] != "sip:gus.video@b.test" || doc.Users[1].Profile["primary_mcptt_id"] != nil {
+	if user := doc.SiteUser(doc.Users[1]); user["primary_mcptt_id"] != "sip:gus@b.test" || user["primary_mcvideo_id"] != "sip:gus.video@b.test" ||
+		user["primary_mcdata_id"] != "sip:gus.data@b.test" || doc.Users[1].Profile["primary_mcptt_id"] != nil {
 		test.Fatalf("guest: %v", user)
 	}
 	alone := doc.Clone()
@@ -281,7 +284,8 @@ func TestPartners(test *testing.T) {
 	for _, problem := range alone.Validate() {
 		fields[problem.Field] = true
 	}
-	for _, field := range []string{"groups", "migrate_to", "primary_mcptt_id", "primary_mcvideo_id", "members", "mcvideo.members"} {
+	for _, field := range []string{"groups", "migrate_to", "primary_mcptt_id", "primary_mcvideo_id", "primary_mcdata_id",
+		"members", "mcvideo.members", "mcdata.members"} {
 		if !fields[field] {
 			test.Errorf("without the partner, %s is accepted", field)
 		}

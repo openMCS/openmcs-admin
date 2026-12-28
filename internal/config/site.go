@@ -22,7 +22,7 @@ var (
 	// Identities, mapped to User fields.
 	siteIdentityFields = map[string]bool{"username": true, "mc_id": true, "mcptt_id": true, "sip_uri": true,
 		"client_id": true, "groups": true, "mcdata_id": true, "mcvideo_id": true, "primary_mcptt_id": true,
-		"primary_mcvideo_id": true}
+		"primary_mcvideo_id": true, "primary_mcdata_id": true}
 )
 
 // ImportReport says what the importer removed and kept aside.
@@ -123,7 +123,8 @@ func importUser(src map[string]any, doc *Document, report *ImportReport) User {
 	str := func(key string) string { text, _ := src[key].(string); return text }
 	user := User{Login: login, Status: "active", MCID: str("mc_id"), MCPTTID: str("mcptt_id"), SIPURI: str("sip_uri"),
 		MCDataID: str("mcdata_id"), MCVideoID: str("mcvideo_id"),
-		PrimaryMCPTTID: str("primary_mcptt_id"), PrimaryMCVideoID: str("primary_mcvideo_id"), ClientIDs: []string{}, Groups: stringList(src["groups"])}
+		PrimaryMCPTTID: str("primary_mcptt_id"), PrimaryMCVideoID: str("primary_mcvideo_id"),
+		PrimaryMCDataID: str("primary_mcdata_id"), ClientIDs: []string{}, Groups: stringList(src["groups"])}
 	if clientID := str("client_id"); clientID != "" {
 		user.ClientIDs = []string{clientID}
 	}
@@ -209,6 +210,9 @@ func (doc *Document) SiteUser(user User) map[string]any {
 	}
 	if user.PrimaryMCVideoID != "" {
 		out["primary_mcvideo_id"] = user.PrimaryMCVideoID
+	}
+	if user.PrimaryMCDataID != "" {
+		out["primary_mcdata_id"] = user.PrimaryMCDataID
 	}
 	return clone(out)
 }

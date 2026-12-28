@@ -273,6 +273,7 @@ async function userDetail(login) {
     ["SIP URI", u.sip_uri], ["MCData ID", u.mcdata_id || "none"], ["MCVideo ID", u.mcvideo_id || "none"],
     ...(u.primary_mcptt_id ? [["MCPTT ID in the partner system", u.primary_mcptt_id]] : []),
     ...(u.primary_mcvideo_id ? [["MCVideo ID in the partner system", u.primary_mcvideo_id]] : []),
+    ...(u.primary_mcdata_id ? [["MCData ID in the partner system", u.primary_mcdata_id]] : []),
     ["Client IDs", (u.client_ids || []).join(", ")], ["Groups", (u.groups || []).join(", ") || "none"], ["Email", u.email || ""]];
   $("dt-ids").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", { class: k.includes("ID") || k === "SIP URI" ? "mono" : "" }, v)]));
   $("dt-profile").textContent = JSON.stringify(r.body.effective_profile || {}, null, 2);
@@ -390,6 +391,7 @@ $("form-user").addEventListener("submit", async (e) => {
   if ($("nu-email").value.trim()) user.email = $("nu-email").value.trim();
   if ($("nu-primary").value.trim()) user.primary_mcptt_id = $("nu-primary").value.trim();
   if ($("nu-primary-video").value.trim()) user.primary_mcvideo_id = $("nu-primary-video").value.trim();
+  if ($("nu-primary-data").value.trim()) user.primary_mcdata_id = $("nu-primary-data").value.trim();
   if ($("nu-template").value) user.template = $("nu-template").value;
   const r = await api("PUT", `/v1/users/${encodeURIComponent(login)}`, { body: JSON.stringify(user), type: "application/json", ifMatch: state.revision });
   if (r.status !== 200) {

@@ -38,18 +38,18 @@ Slice A has no database, no service and no UI. It is a Go library with a command
   merge key by key, other values replace.
 - **Groups** are the group records of today, unchanged.
 - **Partner systems** (interconnection, TS 23.280 clause 10.14): `system.partners` lists their domains. A group may then
-  have MCPTT and MCVideo members of those domains, a user's `groups` may name groups of theirs, and `migrate_to` in a profile or
+  have MCPTT, MCVideo and MCData members of those domains, a user's `groups` may name groups of theirs, and `migrate_to` in a profile or
   template lists the ones the user may migrate to. A partner's user who may migrate here has an account with
-  `primary_mcptt_id`, the MCPTT ID there, and `primary_mcvideo_id`, the MCVideo ID there (without it the user migrates
-  without MCVideo); IdMS finds it by that ID, and it needs no password. The partners' addresses
-  and keys, and what mutual aid they get (`mutual_aid`), stay in the servers' configuration (`partner_systems`, openmcs-server `docs/DEVELOPER_GUIDE.md`).
+  `primary_mcptt_id`, the MCPTT ID there, and `primary_mcvideo_id` and `primary_mcdata_id`, the MCVideo ID and the MCData ID
+  there (without one the user migrates without that service); IdMS finds it by that ID, and it needs no password. The
+  partners' addresses (their MCData content servers' too) and keys, and what mutual aid they get (`mutual_aid`), stay in the servers' configuration (`partner_systems`, openmcs-server `docs/DEVELOPER_GUIDE.md`).
 - **No secrets.** A document that holds a password, secret, key or certificate is rejected.
 
 ## Validation
 
 Every identity is unique across all users (login, MC ID, MCPTT ID, SIP URI, MCData ID, MCVideo ID, client IDs), and
 every ID is a `sip:` URI except client IDs. A user's template exists; its groups exist; a group's members are known
-MCPTT IDs or IDs of a partner system (MCVideo members known MCVideo IDs). Errors name the record and field, so an upload can report them per row.
+MCPTT IDs or IDs of a partner system (MCVideo and MCData members likewise IDs of their service). Errors name the record and field, so an upload can report them per row.
 
 ## Commands (`mcxadmin`)
 
