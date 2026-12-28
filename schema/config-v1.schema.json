@@ -52,6 +52,7 @@
         "mcdata_id": {"$ref": "#/$defs/sipURI"},
         "mcvideo_id": {"$ref": "#/$defs/sipURI"},
         "primary_mcptt_id": {"$ref": "#/$defs/sipURI"},
+        "primary_mcvideo_id": {"$ref": "#/$defs/sipURI"},
         "groups": {"type": "array", "items": {"type": "string"}},
         "profile": {"$ref": "#/$defs/profile"}
       }

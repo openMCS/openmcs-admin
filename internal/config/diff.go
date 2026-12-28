@@ -110,7 +110,7 @@ func userView(doc *Document, user User) map[string]any {
 	view := clone(map[string]any{
 		"display_name": user.DisplayName, "email": user.Email, "status": user.Status, "template": user.Template,
 		"mc_id": user.MCID, "mcptt_id": user.MCPTTID, "sip_uri": user.SIPURI, "client_ids": user.ClientIDs,
-		"mcdata_id": user.MCDataID, "mcvideo_id": user.MCVideoID, "primary_mcptt_id": user.PrimaryMCPTTID, "groups": user.Groups,
+		"mcdata_id": user.MCDataID, "mcvideo_id": user.MCVideoID, "primary_mcptt_id": user.PrimaryMCPTTID, "primary_mcvideo_id": user.PrimaryMCVideoID, "groups": user.Groups,
 		"profile": doc.EffectiveProfile(user),
 	})
 	return view

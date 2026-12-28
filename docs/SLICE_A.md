@@ -38,9 +38,10 @@ Slice A has no database, no service and no UI. It is a Go library with a command
   merge key by key, other values replace.
 - **Groups** are the group records of today, unchanged.
 - **Partner systems** (interconnection, TS 23.280 clause 10.14): `system.partners` lists their domains. A group may then
-  have MCPTT members of those domains, a user's `groups` may name groups of theirs, and `migrate_to` in a profile or
+  have MCPTT and MCVideo members of those domains, a user's `groups` may name groups of theirs, and `migrate_to` in a profile or
   template lists the ones the user may migrate to. A partner's user who may migrate here has an account with
-  `primary_mcptt_id`, the MCPTT ID there; IdMS finds it by that ID, and it needs no password. The partners' addresses
+  `primary_mcptt_id`, the MCPTT ID there, and `primary_mcvideo_id`, the MCVideo ID there (without it the user migrates
+  without MCVideo); IdMS finds it by that ID, and it needs no password. The partners' addresses
   and keys, and what mutual aid they get (`mutual_aid`), stay in the servers' configuration (`partner_systems`, openmcs-server `docs/DEVELOPER_GUIDE.md`).
 - **No secrets.** A document that holds a password, secret, key or certificate is rejected.
 
@@ -75,7 +76,7 @@ format. `mcxadmin template` gives the file to fill in: an XLSX workbook with a `
 
 | Sheet | Columns (* required) |
 |---|---|
-| users | `login`*, `display_name`, `email`, `template`*, `groups`, `services`, `status`, and optionally `mc_id`, `mcptt_id`, `sip_uri`, `mcdata_id`, `mcvideo_id`, `primary_mcptt_id` |
+| users | `login`*, `display_name`, `email`, `template`*, `groups`, `services`, `status`, and optionally `mc_id`, `mcptt_id`, `sip_uri`, `mcdata_id`, `mcvideo_id`, `primary_mcptt_id`, `primary_mcvideo_id` |
 | groups | `id`*, `services`, `members` (logins) |
 
 - **Rights come only from the template** a row names; a spreadsheet never carries individual rights, which keeps

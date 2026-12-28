@@ -145,6 +145,12 @@ func (check *validation) user(user User) {
 		check.add(record, "primary_mcptt_id", fmt.Sprintf("%q is not an ID of a partner system", user.PrimaryMCPTTID))
 	}
 	check.claim(record, "primary_mcptt_id", user.PrimaryMCPTTID)
+	if id := user.PrimaryMCVideoID; id != "" && (user.MCVideoID == "" || !check.doc.partnerID(id) ||
+		!strings.HasSuffix(user.PrimaryMCPTTID, id[strings.LastIndex(id, "@"):])) {
+		check.add(record, "primary_mcvideo_id",
+			fmt.Sprintf("%q is not an ID of the partner system of primary_mcptt_id, or the user has no MCVideo ID", id))
+	}
+	check.claim(record, "primary_mcvideo_id", user.PrimaryMCVideoID)
 	check.migrateTo(record, user.Profile)
 	check.known["mcptt"][user.MCPTTID] = true
 	for service, id := range map[string]string{"mcvideo": user.MCVideoID, "mcdata": user.MCDataID} {
@@ -202,8 +208,8 @@ func (doc *Document) partnerID(id string) bool {
 }
 
 // ------------------------------------------------------------------------------
-// members checks that a group's MCPTT, MCVideo and MCData members are users' IDs of that service; an MCPTT member may
-// be a partner system's.
+// members checks that a group's MCPTT, MCVideo and MCData members are users' IDs of that service; an MCPTT or
+// MCVideo member may be a partner system's.
 func (check *validation) members(group map[string]any) {
 	id, _ := group["id"].(string)
 	record := "group " + id
@@ -215,7 +221,7 @@ func (check *validation) members(group map[string]any) {
 	for _, service := range []struct{ section, name string }{{"mcvideo", "MCVideo"}, {"mcdata", "MCData"}} {
 		part, _ := group[service.section].(map[string]any)
 		for _, member := range stringList(part["members"]) {
-			if !check.known[service.section][member] {
+			if !check.known[service.section][member] && (service.section != "mcvideo" || !check.doc.partnerID(member)) {
 				check.add(record, service.section+".members", fmt.Sprintf("unknown %s ID %s", service.name, member))
 			}
 		}

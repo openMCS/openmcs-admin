@@ -590,7 +590,8 @@ func (server *Server) account(writer http.ResponseWriter, request *http.Request)
 			(primary != "" && user.PrimaryMCPTTID == primary) {
 			writeJSON(writer, http.StatusOK, map[string]any{"login": user.Login, "status": user.Status, "mc_id": user.MCID,
 				"mcptt_id": user.MCPTTID, "sip_uri": user.SIPURI, "client_ids": user.ClientIDs, "mcdata_id": user.MCDataID,
-				"mcvideo_id": user.MCVideoID, "primary_mcptt_id": user.PrimaryMCPTTID})
+				"mcvideo_id": user.MCVideoID, "primary_mcptt_id": user.PrimaryMCPTTID,
+				"primary_mcvideo_id": user.PrimaryMCVideoID})
 			return
 		}
 	}
